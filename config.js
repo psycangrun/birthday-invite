@@ -17,5 +17,5 @@ window.INVITE_CONFIG = {
   note: "",
 
   // Paste the Apps Script web app URL here (see README, step 2).
-  rsvpEndpoint: "",
+  rsvpEndpoint: "https://script.google.com/macros/s/AKfycbz2CVGBzew0l_rK44aBeKPz-JlJycXelC6xYj_zrMyS5OhgSykg5fR9f_U7pp_uUu1q/exec",
 };
