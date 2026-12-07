@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Invite link maker</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .maker { max-width: 560px; margin: 0 auto; padding: 32px 16px 60px; }
+    .maker h1 { font-family: var(--display); font-weight: 400; margin: 0 0 6px; }
+    .maker textarea { min-height: 160px; }
+    .maker ul { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; }
+    .maker li { background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 4px 14px rgba(90, 55, 20, .1); }
+    .maker li strong { display: block; }
+    .maker li code { display: block; font-size: 13px; word-break: break-all; color: #6B5B4A; margin: 4px 0 8px; }
+    .maker li .chip { cursor: pointer; background: none; font-family: var(--body); margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div class="maker">
+    <h1>Invite link maker</h1>
+    <p>One guest or family per line, written the way it should appear on their envelope.</p>
+    <label class="field">
+      <span>Guests</span>
+      <textarea id="names" placeholder="The Garcia Family&#10;Grandma &amp; Grandpa&#10;Aunt Kim"></textarea>
+    </label>
+    <ul id="out"></ul>
+  </div>
+  <script src="config.js"></script>
+  <script>
+    (() => {
+      const base = new URL("./", location.href).toString();
+      const names = document.getElementById("names");
+      const out = document.getElementById("out");
+      const cfg = window.INVITE_CONFIG;
+
+      const render = () => {
+        out.replaceChildren();
+        names.value.split("\n").map((n) => n.trim()).filter(Boolean).forEach((name) => {
+          const link = `${base}?to=${encodeURIComponent(name)}`;
+          const message = `${name}, you're invited to ${cfg.childName}'s construction birthday party! 🚧 Open your invitation: ${link}`;
+          const li = document.createElement("li");
+          const title = document.createElement("strong");
+          title.textContent = name;
+          const code = document.createElement("code");
+          code.textContent = link;
+          const copy = document.createElement("button");
+          copy.className = "chip";
+          copy.type = "button";
+          copy.textContent = "Copy message";
+          copy.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(message);
+              copy.textContent = "Copied!";
+            } catch {
+              copy.textContent = "Copy failed, long-press the link";
+            }
+            setTimeout(() => { copy.textContent = "Copy message"; }, 2500);
+          };
+          const sms = document.createElement("a");
+          sms.className = "chip";
+          sms.textContent = "Text it";
+          sms.href = `sms:?&body=${encodeURIComponent(message)}`;
+          li.append(title, code, copy, sms);
+          out.append(li);
+        });
+      };
+
+      names.addEventListener("input", render);
+    })();
+  </script>
+</body>
+</html>
